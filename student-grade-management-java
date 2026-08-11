@@ -1,0 +1,266 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+class Student {
+private int id;
+private String name;
+private ArrayList<Double> scores;
+
+```
+public Student(int id, String name, ArrayList<Double> scores) {
+    this.id = id;
+    this.name = name;
+    this.scores = scores;
+}
+
+public int getId() {
+    return id;
+}
+
+public String getName() {
+    return name;
+}
+
+public ArrayList<Double> getScores() {
+    return scores;
+}
+
+public double getAverage() {
+    double total = 0;
+
+    for (double score : scores) {
+        total += score;
+    }
+
+    return total / scores.size();
+}
+
+public double getHighestScore() {
+    double highest = scores.get(0);
+
+    for (double score : scores) {
+        if (score > highest) {
+            highest = score;
+        }
+    }
+
+    return highest;
+}
+
+public double getLowestScore() {
+    double lowest = scores.get(0);
+
+    for (double score : scores) {
+        if (score < lowest) {
+            lowest = score;
+        }
+    }
+
+    return lowest;
+}
+
+public String getGrade() {
+    double average = getAverage();
+
+    if (average >= 90) {
+        return "A";
+    } else if (average >= 80) {
+        return "B";
+    } else if (average >= 70) {
+        return "C";
+    } else if (average >= 60) {
+        return "D";
+    } else {
+        return "F";
+    }
+}
+```
+
+}
+
+public class StudentGradeManagement {
+
+```
+private static final Scanner scanner = new Scanner(System.in);
+private static final ArrayList<Student> students = new ArrayList<>();
+
+public static void addStudent() {
+    System.out.println("\n===== ADD STUDENT =====");
+
+    System.out.print("Enter student ID: ");
+    int id = scanner.nextInt();
+    scanner.nextLine();
+
+    System.out.print("Enter student name: ");
+    String name = scanner.nextLine();
+
+    System.out.print("Enter number of subjects: ");
+    int subjectCount = scanner.nextInt();
+
+    ArrayList<Double> scores = new ArrayList<>();
+
+    for (int i = 1; i <= subjectCount; i++) {
+        double score;
+
+        while (true) {
+            System.out.print("Enter score for subject " + i + " (0-100): ");
+            score = scanner.nextDouble();
+
+            if (score >= 0 && score <= 100) {
+                break;
+            }
+
+            System.out.println("Invalid score. Enter a value between 0 and 100.");
+        }
+
+        scores.add(score);
+    }
+
+    Student student = new Student(id, name, scores);
+    students.add(student);
+
+    System.out.println("Student added successfully!");
+}
+
+public static void displayAllStudents() {
+    System.out.println("\n========== SUMMARY REPORT ==========");
+
+    if (students.isEmpty()) {
+        System.out.println("No student records available.");
+        return;
+    }
+
+    System.out.printf(
+            "%-8s %-20s %-12s %-12s %-12s %-8s%n",
+            "ID", "Name", "Average", "Highest", "Lowest", "Grade"
+    );
+
+    System.out.println(
+            "---------------------------------------------------------------------"
+    );
+
+    for (Student student : students) {
+        System.out.printf(
+                "%-8d %-20s %-12.2f %-12.2f %-12.2f %-8s%n",
+                student.getId(),
+                student.getName(),
+                student.getAverage(),
+                student.getHighestScore(),
+                student.getLowestScore(),
+                student.getGrade()
+        );
+    }
+
+    System.out.println(
+            "---------------------------------------------------------------------"
+    );
+
+    displayOverallStatistics();
+}
+
+public static void displayOverallStatistics() {
+    if (students.isEmpty()) {
+        return;
+    }
+
+    double totalAverage = 0;
+    double highestOverall = Double.MIN_VALUE;
+    double lowestOverall = Double.MAX_VALUE;
+
+    for (Student student : students) {
+        totalAverage += student.getAverage();
+
+        if (student.getHighestScore() > highestOverall) {
+            highestOverall = student.getHighestScore();
+        }
+
+        if (student.getLowestScore() < lowestOverall) {
+            lowestOverall = student.getLowestScore();
+        }
+    }
+
+    double classAverage = totalAverage / students.size();
+
+    System.out.println("\n===== OVERALL STATISTICS =====");
+    System.out.printf("Number of Students : %d%n", students.size());
+    System.out.printf("Class Average      : %.2f%n", classAverage);
+    System.out.printf("Highest Score      : %.2f%n", highestOverall);
+    System.out.printf("Lowest Score       : %.2f%n", lowestOverall);
+}
+
+public static void searchStudent() {
+    System.out.println("\n===== SEARCH STUDENT =====");
+
+    if (students.isEmpty()) {
+        System.out.println("No student records available.");
+        return;
+    }
+
+    System.out.print("Enter student ID: ");
+    int id = scanner.nextInt();
+
+    for (Student student : students) {
+        if (student.getId() == id) {
+            System.out.println("\nStudent Found!");
+            System.out.println("ID      : " + student.getId());
+            System.out.println("Name    : " + student.getName());
+
+            System.out.println("Scores  : " + student.getScores());
+
+            System.out.printf("Average : %.2f%n", student.getAverage());
+            System.out.printf("Highest : %.2f%n", student.getHighestScore());
+            System.out.printf("Lowest  : %.2f%n", student.getLowestScore());
+            System.out.println("Grade   : " + student.getGrade());
+
+            return;
+        }
+    }
+
+    System.out.println("Student not found.");
+}
+
+public static void main(String[] args) {
+
+    int choice;
+
+    do {
+        System.out.println("\n====================================");
+        System.out.println("     STUDENT GRADE MANAGEMENT");
+        System.out.println("====================================");
+        System.out.println("1. Add Student");
+        System.out.println("2. Display Summary Report");
+        System.out.println("3. Search Student");
+        System.out.println("4. Exit");
+        System.out.println("====================================");
+
+        System.out.print("Enter your choice: ");
+        choice = scanner.nextInt();
+
+        switch (choice) {
+            case 1:
+                addStudent();
+                break;
+
+            case 2:
+                displayAllStudents();
+                break;
+
+            case 3:
+                searchStudent();
+                break;
+
+            case 4:
+                System.out.println("Thank you for using the system!");
+                break;
+
+            default:
+                System.out.println("Invalid choice. Please try again.");
+        }
+
+    } while (choice != 4);
+
+    scanner.close();
+}
+```
+
+}
